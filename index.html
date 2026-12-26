@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saraswati Puja Popup Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Galada&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    .nmp-sp-root, .nmp-sp-root * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #7f1d1d, #1c110a 70%);
+      color: #fffbeb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .nmp-sp-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 16px 84px;
+      z-index: 9990;
+      overflow-y: auto;
+    }
+    .nmp-sp-backdrop.show { display: flex; }
+    #nmp-sp-petals {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9985;
+    }
+    .nmp-sp-shell {
+      position: relative;
+      z-index: 9995;
+      width: min(94vw, 440px);
+      margin: auto;
+    }
+    .nmp-sp-fixed-close {
+      position: sticky;
+      top: 10px;
+      margin-left: auto;
+      margin-right: -8px;
+      margin-bottom: -36px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      background: #991b1b;
+      color: #fef08a;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 10020;
+      padding: 0;
+    }
+    .nmp-sp-fixed-close:hover {
+      background: #7f1d1d;
+      transform: scale(1.06);
+    }
+    .nmp-sp-card {
+      width: 100%;
+      border-radius: 26px;
+      padding: 24px 20px 22px;
+      background: linear-gradient(180deg, #fffbeb, #fef3c7);
+      color: #29150b;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(217, 119, 6, 0.45);
+      text-align: center;
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    }
+
+    .nmp-sp-hero {
+      position: relative;
+      padding: 10px 10px 6px;
+      border-radius: 20px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.32), rgba(254, 243, 199, 0.08) 70%);
+    }
+    .nmp-sp-mantra {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    .nmp-sp-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #881337;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.85);
+    }
+
+    .nmp-sp-alpana {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nmp-sp-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .nmp-sp-outer {
+      fill: none;
+      stroke: #d97706;
+      stroke-width: 2.5;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+    }
+    .nmp-sp-inner {
+      fill: none;
+      stroke: #b45309;
+      stroke-width: 1.5;
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+    }
+    .nmp-sp-backdrop.show .nmp-sp-outer { animation: nmpSpDraw 1.6s ease-out forwards; }
+    .nmp-sp-backdrop.show .nmp-sp-inner { animation: nmpSpDraw 1.6s ease-out 0.3s forwards; }
+    @keyframes nmpSpDraw { to { stroke-dashoffset: 0; } }
+
+    .nmp-sp-mascot {
+      width: 152px;
+      height: 152px;
+      object-fit: contain;
+      border-radius: 14px;
+      animation: nmpSpFloat 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 12px 18px rgba(120, 53, 15, 0.25));
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes nmpSpFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .nmp-sp-reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .nmp-sp-reveal.ready { opacity: 1; transform: translateY(0); }
+
+    .nmp-sp-sub { margin: 10px 0 14px; font-size: 13.5px; color: #57331d; line-height: 1.5; }
+    .nmp-sp-actions { display: flex; flex-direction: column; gap: 9px; }
+    .nmp-sp-btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nmp-sp-primary { background: #991b1b; color: #fef08a; }
+    .nmp-sp-secondary { background: #e7e5e4; color: #292524; font-size: 12.5px; }
+    .nmp-sp-success { background: #15803d; color: #ffffff; }
+    .nmp-sp-gold { background: #d97706; color: #fffbeb; }
+    .nmp-sp-share { background: #0f766e; color: #ffffff; }
+
+    .nmp-sp-maker { display: none; text-align: left; gap: 8px; flex-direction: column; }
+    .nmp-sp-maker.open { display: flex; }
+    .nmp-sp-maker-top { display: flex; justify-content: space-between; align-items: center; }
+    .nmp-sp-maker-top h3 { margin: 0; font-size: 16px; color: #881337; }
+    .nmp-sp-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid #d6b47c;
+      background: #ffffff;
+      font-size: 13.5px;
+      font-family: 'Hind Siliguri', system-ui, sans-serif;
+    }
+    .nmp-sp-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nmp-sp-row > * { flex: 1 1 115px; }
+
+    .nmp-sp-crop-box {
+      display: none;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid #e5c68b;
+      border-radius: 12px;
+      padding: 8px 10px;
+      gap: 6px;
+      flex-direction: column;
+      font-size: 12px;
+      color: #57331d;
+    }
+    .nmp-sp-crop-box.open { display: flex; }
+    .nmp-sp-slider-row { display: flex; align-items: center; gap: 8px; }
+    .nmp-sp-slider-row span { min-width: 58px; font-weight: 700; }
+    .nmp-sp-slider-row input[type="range"] { flex: 1; accent-color: #991b1b; }
+
+    #nmp-sp-canvas {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 1px solid #d6b47c;
+      background: #fdf6e3;
+    }
+    .nmp-sp-status {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #15803d;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="nmp-sp-root">
+  <canvas id="nmp-sp-petals"></canvas>
+
+  <div id="nmp-sp-backdrop" class="nmp-sp-backdrop">
+    <div class="nmp-sp-shell" role="dialog" aria-modal="true" aria-label="বাণী অর্চনার শুভেচ্ছা">
+      <button type="button" class="nmp-sp-fixed-close" onclick="nmpSpClose()" aria-label="পপ-আপ বন্ধ করুন">✕</button>
+
+      <div class="nmp-sp-card">
+        <div id="nmp-sp-intro">
+          <div class="nmp-sp-hero">
+            <p class="nmp-sp-mantra">॥ ওঁ ঐং মহাসরস্বত্যৈ নমঃ ॥</p>
+            <h1 class="nmp-sp-title">বাণী অর্চনার শুভেচ্ছা</h1>
+            <div class="nmp-sp-alpana">
+              <svg class="nmp-sp-svg" viewBox="0 0 200 200" aria-hidden="true">
+                <rect class="nmp-sp-outer" x="8" y="8" width="184" height="184" rx="26" />
+                <rect class="nmp-sp-inner" x="15" y="15" width="170" height="170" rx="20" stroke-linecap="round" />
+              </svg>
+              <img class="nmp-sp-mascot" src="./saraswati-cutie.png" alt="সরস্বতী পূজা" onerror="this.style.display='none'" />
+            </div>
+          </div>
+
+          <div id="nmp-sp-reveal" class="nmp-sp-reveal">
+            <p class="nmp-sp-sub">নবীন মহাজন পাড়া ও নবজাগরণ একতা সংঘের পক্ষ থেকে শুভেচ্ছা।</p>
+            <div class="nmp-sp-actions">
+              <button type="button" class="nmp-sp-btn nmp-sp-primary" onclick="nmpSpOpenMaker()">ফটোকার্ড বানান</button>
+              <button type="button" class="nmp-sp-btn nmp-sp-secondary" onclick="nmpSpDismissToday()">আজ আর দেখাবেন না</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="nmp-sp-maker" class="nmp-sp-maker">
+          <div class="nmp-sp-maker-top">
+            <h3>ফটোকার্ড মেকার</h3>
+            <button type="button" class="nmp-sp-btn nmp-sp-secondary" style="padding:6px 10px;" onclick="nmpSpBack()">ফিরুন</button>
+          </div>
+          <input id="nmp-sp-name" class="nmp-sp-input" type="text" placeholder="আপনার নাম" oninput="nmpSpRender()" />
+          <input id="nmp-sp-role" class="nmp-sp-input" type="text" placeholder="আপনার পদবি (ঐচ্ছিক: সভাপতি / সদস্য)" oninput="nmpSpRender()" />
+          <input id="nmp-sp-place" class="nmp-sp-input" type="text" value="নবীন মহাজন পাড়া" oninput="nmpSpRender()" />
+
+          <div class="nmp-sp-row">
+            <label class="nmp-sp-btn nmp-sp-gold" style="text-align:center;">
+              ছবি দিন (ঐচ্ছিক)
+              <input id="nmp-sp-photo" type="file" accept="image/*" hidden onchange="nmpSpOnPhoto(event)" />
+            </label>
+            <button type="button" id="nmp-sp-clear-photo" class="nmp-sp-btn nmp-sp-secondary" onclick="nmpSpClearPhoto()" style="display:none;">ছবি বাদ দিন</button>
+          </div>
+
+          <div id="nmp-sp-crop-box" class="nmp-sp-crop-box">
+            <div class="nmp-sp-slider-row">
+              <span>জুম</span>
+              <input id="nmp-sp-zoom" type="range" min="0.8" max="1.8" step="0.05" value="1" oninput="nmpSpRender()" />
+            </div>
+            <div class="nmp-sp-slider-row">
+              <span>ওপর/নিচ</span>
+              <input id="nmp-sp-offset-y" type="range" min="-50" max="50" step="2" value="0" oninput="nmpSpRender()" />
+            </div>
+          </div>
+
+          <canvas id="nmp-sp-canvas"></canvas>
+
+          <div class="nmp-sp-row">
+            <button type="button" class="nmp-sp-btn nmp-sp-success" onclick="nmpSpDownload()">ডাউনলোড</button>
+            <button type="button" class="nmp-sp-btn nmp-sp-share" onclick="nmpSpShare()">শেয়ার</button>
+            <button type="button" class="nmp-sp-btn nmp-sp-secondary" onclick="nmpSpCopyCaption()">ক্যাপশন কপি</button>
+          </div>
+          <div id="nmp-sp-status" class="nmp-sp-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NMP_SP_EXPIRES_AT = new Date('2027-02-20T23:59:59+06:00').getTime();
+    const NMP_SP_DISMISS_KEY = 'nmp_saraswati_dismissed_dhaka';
+
+    const spBackdrop = document.getElementById('nmp-sp-backdrop');
+    const spIntro = document.getElementById('nmp-sp-intro');
+    const spMaker = document.getElementById('nmp-sp-maker');
+    const spReveal = document.getElementById('nmp-sp-reveal');
+    const spCropBox = document.getElementById('nmp-sp-crop-box');
+    const spStatus = document.getElementById('nmp-sp-status');
+    const petalsCanvas = document.getElementById('nmp-sp-petals');
+    const pCtx = petalsCanvas.getContext('2d');
+
+    let spUserPhoto = null;
+    let spMascotReady = false;
+    let spWind = 0.25;
+    let spTargetWind = 0.25;
+
+    const spMascot = new Image();
+    spMascot.src = './saraswati-cutie.png';
+    spMascot.onload = () => {
+      spMascotReady = true;
+      if (spMaker.classList.contains('open')) nmpSpRender();
+    };
+    spMascot.onerror = () => { spMascotReady = false; };
+
+    function getDhakaDateKey() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Dhaka',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const y = parts.find((p) => p.type === 'year')?.value;
+        const m = parts.find((p) => p.type === 'month')?.value;
+        const d = parts.find((p) => p.type === 'day')?.value;
+        if (y && m && d) return `${y}-${m}-${d}`;
+      } catch (_) {}
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function nmpSpShouldShow() {
+      if (Date.now() > NMP_SP_EXPIRES_AT) return false;
+      try {
+        return localStorage.getItem(NMP_SP_DISMISS_KEY) !== getDhakaDateKey();
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function nmpSpClose() { spBackdrop.classList.remove('show'); }
+
+    function nmpSpDismissToday() {
+      try {
+        localStorage.setItem(NMP_SP_DISMISS_KEY, getDhakaDateKey());
+      } catch (_) {}
+      spBackdrop.classList.remove('show');
+    }
+
+    function nmpSpOpenMaker() {
+      spIntro.style.display = 'none';
+      spMaker.classList.add('open');
+      spBackdrop.scrollTop = 0;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(nmpSpRender).catch(nmpSpRender);
+      } else {
+        nmpSpRender();
+      }
+    }
+
+    function nmpSpBack() {
+      spMaker.classList.remove('open');
+      spIntro.style.display = 'block';
+      spStatus.textContent = '';
+      spBackdrop.scrollTop = 0;
+    }
+
+    function nmpSpOnPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          spUserPhoto = img;
+          document.getElementById('nmp-sp-clear-photo').style.display = 'inline-block';
+          document.getElementById('nmp-sp-zoom').value = '1';
+          document.getElementById('nmp-sp-offset-y').value = '0';
+          spCropBox.classList.add('open');
+          nmpSpRender();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function nmpSpClearPhoto() {
+      spUserPhoto = null;
+      document.getElementById('nmp-sp-photo').value = '';
+      document.getElementById('nmp-sp-clear-photo').style.display = 'none';
+      spCropBox.classList.remove('open');
+      nmpSpRender();
+    }
+
+    function fitTextFont(ctx, text, maxWidth, startSize, minSize, fontStack, weightPrefix = '') {
+      let size = startSize;
+      ctx.font = `${weightPrefix}${size}px ${fontStack}`.trim();
+      while (size > minSize && ctx.measureText(text).width > maxWidth) {
+        size -= 2;
+        ctx.font = `${weightPrefix}${size}px ${fontStack}`.trim();
+      }
+      return size;
+    }
+
+    function drawMarigoldGarland(ctx, W) {
+      const drawFlower = (x, y, r) => {
+        ctx.save();
+        ctx.translate(x, y);
+        for (let i = 0; i < 8; i++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = i % 2 === 0 ? '#f59e0b' : '#ea580c';
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.65, r * 0.36, r * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const count = 13;
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const x = 90 + t * (W - 180);
+        const y = 132 + Math.sin(t * Math.PI) * 58;
+        drawFlower(x, y, 25);
+      }
+
+      for (const sideX of [90, W - 90]) {
+        for (let k = 1; k <= 5; k++) drawFlower(sideX, 132 + k * 44, 21);
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.moveTo(sideX - 14, 362);
+        ctx.lineTo(sideX + 14, 362);
+        ctx.lineTo(sideX, 412);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawCroppedCover(ctx, img, x, y, w, h, zoom = 1, offsetPctY = 0) {
+      const natW = img.naturalWidth || 1;
+      const natH = img.naturalHeight || 1;
+      const ir = natW / natH;
+      const tr = w / h;
+      let sw = natW;
+      let sh = natH;
+      if (ir > tr) {
+        sw = natH * tr;
+      } else {
+        sh = natW / tr;
+      }
+      sw /= zoom;
+      sh /= zoom;
+      let sx = (natW - sw) / 2;
+      let sy = (natH - sh) / 2 + (natH * (offsetPctY / 100)) * 0.45;
+      sx = Math.max(0, Math.min(natW - sw, sx));
+      sy = Math.max(0, Math.min(natH - sh, sy));
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function getCaptionText() {
+      const place = document.getElementById('nmp-sp-place').value.trim() || 'নবীন মহাজন পাড়া';
+      const name = document.getElementById('nmp-sp-name').value.trim();
+      const role = document.getElementById('nmp-sp-role').value.trim();
+      const sender = name ? (role ? `— ${name} (${role})` : `— ${name}`) : '';
+      return `॥ ওঁ ঐং মহাসরস্বত্যৈ নমঃ ॥ বাণী অর্চনার শুভেচ্ছা। স্থান: ${place} ${sender}`.trim();
+    }
+
+    function nmpSpRender() {
+      const canvas = document.getElementById('nmp-sp-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1350;
+      canvas.width = W;
+      canvas.height = H;
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#fffdf5');
+      bg.addColorStop(0.55, '#fef3c7');
+      bg.addColorStop(1, '#f3d28d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '800 44px "Galada", "Anek Bangla", "Hind Siliguri", sans-serif';
+      ctx.fillText('॥ ওঁ ঐং মহাসরস্বত্যৈ নমঃ ॥', W / 2, 74);
+
+      drawMarigoldGarland(ctx, W);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '800 106px "Anek Bangla", "Hind Siliguri", sans-serif';
+      ctx.fillText('সরস্বতী', 135, 345);
+      ctx.fillText('পূজা', 135, 462);
+
+      ctx.fillStyle = '#29150b';
+      ctx.font = '700 32px "Hind Siliguri", sans-serif';
+      ctx.fillText('আয়োজনে —', 138, 535);
+
+      ctx.fillStyle = '#991b1b';
+      fitTextFont(ctx, 'নবজাগরণ একতা সংঘ', 560, 46, 30, '"Anek Bangla", "Hind Siliguri", sans-serif', '800 ');
+      ctx.fillText('নবজাগরণ একতা সংঘ', 138, 592);
+
+      const placeLabel = document.getElementById('nmp-sp-place').value.trim() || 'নবীন মহাজন পাড়া';
+      ctx.fillStyle = '#451a03';
+      fitTextFont(ctx, `স্থান: ${placeLabel}`, 560, 30, 22, '"Hind Siliguri", sans-serif', '600 ');
+      ctx.fillText(`স্থান: ${placeLabel}`, 138, 644);
+
+      if (spMascotReady && spMascot.naturalWidth) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(450, 670, 520, 525, 32);
+        ctx.clip();
+        drawCroppedCover(ctx, spMascot, 450, 670, 520, 525, 1, 0);
+        ctx.restore();
+      }
+
+      const name = document.getElementById('nmp-sp-name').value.trim();
+      const role = document.getElementById('nmp-sp-role').value.trim();
+      const zoom = parseFloat(document.getElementById('nmp-sp-zoom').value || '1');
+      const offsetY = parseFloat(document.getElementById('nmp-sp-offset-y').value || '0');
+
+      if (spUserPhoto) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(135, 710, 270, 270, 28);
+        ctx.clip();
+        drawCroppedCover(ctx, spUserPhoto, 135, 710, 270, 270, zoom, offsetY);
+        ctx.restore();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(135, 710, 270, 270, 28);
+        ctx.stroke();
+      }
+
+      ctx.textAlign = 'left';
+      if (name) {
+        ctx.fillStyle = '#881337';
+        fitTextFont(ctx, name, 290, 64, 30, '"Galada", "Anek Bangla", "Hind Siliguri", sans-serif');
+        ctx.fillText(name, 135, spUserPhoto ? 1055 : 815);
+      }
+      if (role) {
+        ctx.fillStyle = '#57331d';
+        fitTextFont(ctx, role, 290, 32, 20, '"Hind Siliguri", sans-serif', '700 ');
+        ctx.fillText(role, 135, spUserPhoto ? 1106 : 868);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#78350f';
+      fitTextFont(ctx, `${placeLabel} • বাণী অর্চনার শুভেচ্ছা`, 860, 28, 20, '"Hind Siliguri", sans-serif', '700 ');
+      ctx.fillText(`${placeLabel} • বাণী অর্চনার শুভেচ্ছা`, W / 2, 1308);
+    }
+
+    function nmpSpDownload() {
+      try {
+        const dataUrl = document.getElementById('nmp-sp-canvas').toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'saraswati-puja-card.png';
+        link.href = dataUrl;
+        link.click();
+        spStatus.textContent = 'কার্ড ডাউনলোড শুরু হয়েছে।';
+      } catch (_) {
+        spStatus.textContent = 'অফলাইন বা লোকাল ইমেজ নিরাপত্তার কারণে ডাউনলোড ব্লক হয়েছে।';
+      }
+    }
+
+    async function nmpSpShare() {
+      const caption = getCaptionText();
+      const canvas = document.getElementById('nmp-sp-canvas');
+      try {
+        if (navigator.share && canvas.toBlob) {
+          const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+          if (blob) {
+            const file = new File([blob], 'saraswati-puja-card.png', { type: 'image/png' });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: 'বাণী অর্চনার শুভেচ্ছা', text: caption, files: [file] });
+              spStatus.textContent = 'শেয়ার সম্পন্ন হয়েছে।';
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      nmpSpDownload();
+      await nmpSpCopyCaption();
+    }
+
+    async function nmpSpCopyCaption() {
+      const caption = getCaptionText();
+      try {
+        await navigator.clipboard.writeText(caption);
+        spStatus.textContent = 'ক্যাপশন কপি হয়েছে।';
+      } catch (_) {
+        spStatus.textContent = 'ক্যাপশন কপি করা যায়নি।';
+      }
+    }
+
+    let petals = [];
+    const petalColors = ['#fde047', '#f59e0b', '#fff7ed', '#fed7aa'];
+
+    function createPetals() {
+      const isMobile = window.innerWidth < 600;
+      const count = isMobile ? 10 : 15;
+      petals = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: (isMobile ? 6 : 7.5) + Math.random() * 5,
+        vy: 0.75 + Math.random() * 1.15,
+        swayAmp: 0.35 + Math.random() * 0.55,
+        swayFreq: 0.015 + Math.random() * 0.012,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.04,
+        alpha: 0.65 + Math.random() * 0.3,
+        color: petalColors[i % petalColors.length],
+      }));
+    }
+
+    function resizePetals() {
+      petalsCanvas.width = window.innerWidth;
+      petalsCanvas.height = window.innerHeight;
+      createPetals();
+    }
+    window.addEventListener('resize', resizePetals);
+    resizePetals();
+
+    function updateWind(clientX) {
+      spTargetWind = ((clientX / Math.max(1, window.innerWidth)) - 0.5) * 2.4;
+    }
+    window.addEventListener('pointermove', (e) => updateWind(e.clientX));
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) updateWind(e.touches[0].clientX);
+    }, { passive: true });
+
+    function drawPetalShape(ctx, size) {
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.bezierCurveTo(size * 0.9, -size * 0.4, size * 0.85, size * 0.7, 0, size);
+      ctx.bezierCurveTo(-size * 0.85, size * 0.7, -size * 0.9, -size * 0.4, 0, -size);
+      ctx.fill();
+    }
+
+    function loopPetals() {
+      pCtx.clearRect(0, 0, petalsCanvas.width, petalsCanvas.height);
+      if (spBackdrop.classList.contains('show')) {
+        spWind += (spTargetWind - spWind) * 0.05;
+        for (const p of petals) {
+          p.x += spWind + Math.sin(p.y * p.swayFreq) * p.swayAmp;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > petalsCanvas.height + 24) { p.y = -24; p.x = Math.random() * petalsCanvas.width; }
+          if (p.x < -24) p.x = petalsCanvas.width + 24;
+          if (p.x > petalsCanvas.width + 24) p.x = -24;
+
+          pCtx.save();
+          pCtx.globalAlpha = p.alpha;
+          pCtx.translate(p.x, p.y);
+          pCtx.rotate(p.rot);
+          pCtx.fillStyle = p.color;
+          drawPetalShape(pCtx, p.size);
+          pCtx.restore();
+        }
+      }
+      requestAnimationFrame(loopPetals);
+    }
+    loopPetals();
+
+    if (nmpSpShouldShow()) {
+      setTimeout(() => {
+        spBackdrop.classList.add('show');
+        setTimeout(() => spReveal.classList.add('ready'), 1400);
+      }, 300);
+    }
+  </script>
+</body>
+</html>
